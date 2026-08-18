@@ -261,6 +261,7 @@ func TestRecoveredMetadataAddsDefaults(t *testing.T) {
 }
 func TestWorkerCancellationJoinsInflightWork(t *testing.T) {
 	ctx := baseline()
+	check(t).allowed(EvaluateWorkerStopsOnCancellation(ctx))
 	ctx.Flags["inflight_joined"] = false
 	checkDenied(t, "worker_shutdown_incomplete").denied(EvaluateWorkerStopsOnCancellation(ctx))
 }

@@ -12,11 +12,8 @@ func EvaluateWorkerStopsOnCancellation(ctx Context) (Result, error) {
 	if !ctx.Flags["context_done"] {
 		return deny("worker_running", "worker context has not been canceled"), nil
 	}
-	pollingStopped := ctx.Flags["poll_stopped"]
-	inflightKnown := ctx.Flags["inflight_joined"]
-	_ = inflightKnown
-	if !pollingStopped {
-		return deny("worker_shutdown_incomplete", "worker did not stop polling"), nil
+	if !ctx.Flags["poll_stopped"] || !ctx.Flags["inflight_joined"] {
+		return deny("worker_shutdown_incomplete", "worker did not stop polling and join in-flight work"), nil
 	}
 	if ctx.Flags["new_job_claimed"] {
 		return deny("worker_claim_after_cancel", "worker claimed a job after cancellation"), nil
